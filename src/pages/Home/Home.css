@@ -1,0 +1,69 @@
+@tailwind components;
+.home .title {
+  @apply text-2xl font-semibold mb-4;
+}
+.muted {
+  @apply text-gray-500;
+}
+.error {
+  @apply text-rose-600;
+}
+
+.feed {
+  @apply flex flex-col gap-6 max-w-xl mx-auto;
+}
+.post {
+  @apply block rounded-lg border bg-white dark:bg-gray-800 dark:border-gray-700 overflow-hidden;
+}
+.post-header {
+  @apply px-4 pt-3 text-sm text-gray-600 dark:text-gray-300;
+}
+.post-author {
+  @apply font-medium;
+}
+.post-title {
+  @apply px-4 text-lg font-semibold mt-1 mb-2;
+}
+.post-image {
+  @apply w-full object-cover bg-gray-100 dark:bg-gray-900;
+  height: 280px;
+}
+.post-content {
+  @apply px-4 py-3 prose prose-sm sm:prose-base max-w-none dark:prose-invert;
+}
+.post-excerpt {
+  @apply px-4 py-3 text-sm text-gray-700 dark:text-gray-200;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.post-actions {
+  @apply flex items-center gap-2;
+}
+.post-footer {
+  @apply px-4 pb-3 flex items-center justify-between text-xs text-gray-500;
+}
+.counts {
+  @apply flex items-center gap-2;
+}
+.dot {
+  @apply opacity-60;
+}
+.action-btn {
+  @apply inline-flex items-center justify-center px-3 py-1.5 rounded border text-xs;
+}
+.action-btn:hover {
+  @apply bg-gray-100 dark:bg-gray-700;
+}
+.like-btn.liked {
+  @apply bg-rose-600 text-white border-rose-600;
+}
+.pager {
+  @apply mt-6 flex items-center gap-3 justify-center;
+}
+.pager button {
+  @apply px-3 py-1.5 rounded border text-sm disabled:opacity-50;
+}

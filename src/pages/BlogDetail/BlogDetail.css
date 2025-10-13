@@ -1,0 +1,65 @@
+@tailwind components;
+.container {
+  @apply max-w-3xl mx-auto;
+}
+.blog-detail .title {
+  @apply text-3xl font-bold;
+}
+.meta {
+  @apply text-sm text-gray-500 mt-1;
+}
+.content {
+  @apply prose prose-indigo max-w-none dark:prose-invert my-4;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.images {
+  @apply my-4 flex flex-col gap-3;
+}
+.post-img {
+  @apply w-full rounded-lg object-cover bg-gray-100 dark:bg-gray-900;
+  max-height: 520px;
+}
+.actions {
+  @apply flex items-center gap-2 my-2;
+}
+.action-btn {
+  @apply inline-flex items-center justify-center px-3 py-1.5 rounded border text-sm;
+}
+.action-btn:hover {
+  @apply bg-gray-100 dark:bg-gray-700;
+}
+.action-btn.primary {
+  @apply bg-indigo-600 text-white border-indigo-600;
+}
+.action-btn.danger {
+  @apply bg-rose-600 text-white border-rose-600;
+}
+.action-btn.sm {
+  @apply px-2 py-1 text-xs;
+}
+.subtitle {
+  @apply text-xl font-semibold mt-6 mb-2;
+}
+.comment-form {
+  @apply flex flex-col gap-2;
+}
+.comment-form textarea {
+  @apply w-full min-h-[100px] p-2 rounded border dark:border-gray-700 bg-white dark:bg-gray-900;
+}
+.comment-list {
+  @apply mt-3 flex flex-col gap-3;
+}
+.comment-item {
+  @apply p-3 rounded border dark:border-gray-700;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.c-text {
+  @apply mt-1;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.muted {
+  @apply text-gray-500;
+}

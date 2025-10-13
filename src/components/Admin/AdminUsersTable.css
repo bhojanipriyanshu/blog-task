@@ -1,0 +1,20 @@
+@tailwind components;
+.admin-table {
+  @apply w-full overflow-auto;
+}
+.admin-table table {
+  @apply w-full border-collapse;
+}
+.admin-table th,
+.admin-table td {
+  @apply border-b dark:border-gray-700 text-left p-3 text-sm;
+}
+.role-select {
+  @apply px-2 py-1 rounded border text-xs dark:border-gray-700 bg-white dark:bg-gray-900;
+}
+.btn {
+  @apply px-3 py-1.5 rounded border text-sm;
+}
+.btn.danger {
+  @apply bg-rose-600 text-white border-rose-600;
+}

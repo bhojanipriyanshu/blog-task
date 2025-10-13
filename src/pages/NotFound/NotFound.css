@@ -1,0 +1,13 @@
+@tailwind components;
+.notfound {
+  @apply text-center py-20;
+}
+.title {
+  @apply text-5xl font-bold;
+}
+.subtitle {
+  @apply text-gray-500 mt-2;
+}
+.home-link {
+  @apply inline-block mt-6 px-4 py-2 rounded bg-indigo-600 text-white hover:bg-indigo-700;
+}

@@ -1,0 +1,19 @@
+@tailwind components;
+.toast-wrap {
+  @apply fixed bottom-4 right-4 flex flex-col gap-2 z-50;
+}
+.toast {
+  @apply px-4 py-2 rounded-md shadow text-sm flex items-center gap-3 bg-white dark:bg-gray-800 border;
+}
+.toast.info {
+  @apply border-gray-300;
+}
+.toast.success {
+  @apply border-emerald-300;
+}
+.toast.error {
+  @apply border-rose-300;
+}
+.toast button {
+  @apply text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white;
+}

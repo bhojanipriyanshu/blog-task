@@ -1,0 +1,4 @@
+@tailwind components;
+.wrap {
+  @apply max-w-3xl mx-auto;
+}

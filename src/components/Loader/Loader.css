@@ -1,0 +1,11 @@
+@tailwind components;
+
+.loader {
+  @apply flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300;
+}
+.spinner {
+  @apply inline-block h-4 w-4 rounded-full border-2 border-gray-300 border-t-indigo-600 animate-spin;
+}
+.label {
+  @apply align-middle;
+}
