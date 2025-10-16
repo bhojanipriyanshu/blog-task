@@ -41,8 +41,6 @@ export async function login(email, password) {
   const res = await api.post('/auth/login', { email, password })
   const { data, headers } = res
   const next = { user: data.user, accessToken: data.accessToken }
-  const rt = headers && (headers['x-refresh-token'] || headers['X-Refresh-Token'])
-  if (rt) next.refreshToken = rt
   writeAuth(next)
   return data
 }
@@ -69,11 +67,9 @@ export async function logout() {
 
 export async function refresh() {
   const res = await api.post('/auth/refresh')
-  const { data, headers } = res
+  const { data } = res
   const auth = readAuth()
   const updated = { ...auth, accessToken: data.accessToken }
-  const rt = headers && (headers['x-refresh-token'] || headers['X-Refresh-Token'])
-  if (rt) updated.refreshToken = rt
   writeAuth(updated)
   return data
 }

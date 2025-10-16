@@ -38,6 +38,10 @@ export default function Register() {
       if (mobile && !/^[0-9+()\-\s]{7,20}$/.test(mobile)) {
         throw new Error('Please enter a valid mobile number')
       }
+      // Basic password strength check
+      if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/.test(password)) {
+        throw new Error('Password must include upper, lower, number, and special char, min 8.')
+      }
 
       const form = new FormData()
       const username = `${firstName || ''} ${lastName || ''}`.trim() || email.split('@')[0]

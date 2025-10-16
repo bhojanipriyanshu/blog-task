@@ -26,7 +26,7 @@ export function AuthProvider({ children }) {
       return null
     }
   })
-  const [status, setStatus] = useState('ready')
+  const [status, setStatus] = useState('loading')
 
   const initializing = useRef(true)
 
@@ -85,7 +85,9 @@ export function AuthProvider({ children }) {
     try {
       existing = JSON.parse(localStorage.getItem('auth') || '{}')
     } catch {}
-    const payload = { ...(existing || {}), user, accessToken }
+    // Do not store refresh tokens client-side
+    const { refreshToken: _rt, ...rest } = existing || {}
+    const payload = { ...rest, user, accessToken }
     localStorage.setItem('auth', JSON.stringify(payload))
     if (accessToken) {
       api.defaults.headers.common.Authorization = `Bearer ${accessToken}`
@@ -96,10 +98,8 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const res = await api.post('/auth/login', { email, password })
-    const { data, headers } = res
+    const { data } = res
     const next = { user: data.user, accessToken: data.accessToken }
-    const rt = headers && (headers['x-refresh-token'] || headers['X-Refresh-Token'])
-    if (rt) next.refreshToken = rt
     localStorage.setItem('auth', JSON.stringify(next))
     api.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`
     setUser(data.user)

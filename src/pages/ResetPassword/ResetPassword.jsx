@@ -22,6 +22,9 @@ export default function ResetPassword() {
     setError('')
     setMessage('')
     try {
+      if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$/.test(password)) {
+        throw new Error('Password must include upper, lower, number, and special char, min 8.')
+      }
       const { data } = await api.post('/auth/reset-password', { token, password })
       setMessage(data.message || 'Password has been reset.')
       setTimeout(() => navigate('/login'), 1500)

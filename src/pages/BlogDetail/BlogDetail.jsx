@@ -26,6 +26,18 @@ export default function BlogDetail() {
       .finally(() => setLoading(false))
   }
 
+  const sanitizedContent = useMemo(() => {
+    const html = blog?.content || ''
+    // Remove <script> and <style> blocks and dangerous attributes
+    const stripped = (html || '')
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/ on[a-z]+\s*=\s*"[^"]*"/gi, '')
+      .replace(/ on[a-z]+\s*=\s*'[^']*'/gi, '')
+      .replace(/ on[a-z]+\s*=\s*[^\s>]+/gi, '')
+    return stripped
+  }, [blog?.content])
+
   useEffect(() => {
     fetchBlog()
   }, [id])
@@ -51,9 +63,10 @@ export default function BlogDetail() {
 
   const onAddComment = async (e) => {
     e.preventDefault()
-    if (!comment.trim()) return
+    const text = (comment || '').trim()
+    if (!text) return
     try {
-      const c = await addComment(id, { text: comment })
+      const c = await addComment(id, { text })
       setBlog((b) => ({ ...b, comments: [c, ...(b.comments || [])] }))
       setComment('')
     } catch (e) {
@@ -90,7 +103,7 @@ export default function BlogDetail() {
         </div>
       ) : null}
 
-      <div className="content" dangerouslySetInnerHTML={{ __html: blog.content || '' }} />
+      <div className="content" dangerouslySetInnerHTML={{ __html: sanitizedContent }} />
       <div className="actions">
         <button className="action-btn" onClick={onLike}>
           ❤ {blog.likesCount || 0}

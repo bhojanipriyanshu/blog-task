@@ -14,7 +14,11 @@ export default function ForgotPassword() {
     setMessage('')
     setError('')
     try {
-      const { data } = await api.post('/auth/forgot-password', { email })
+      const trimmed = (email || '').trim()
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+        throw new Error('Please enter a valid email')
+      }
+      const { data } = await api.post('/auth/forgot-password', { email: trimmed })
       setMessage(data.message || 'If that email exists, a reset link has been sent.')
     } catch (e) {
       setError(e.response?.data?.message || e.message)

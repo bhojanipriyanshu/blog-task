@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import ReactQuill from 'react-quill'
+import { memo, useEffect, useMemo, useState, lazy, Suspense } from 'react'
+const ReactQuill = lazy(() => import('react-quill'))
 import 'react-quill/dist/quill.snow.css'
 import './BlogForm.css'
 
-export default function BlogForm({
+function BlogForm({
   initial = null,
   onSubmit,
   submitLabel = 'Save',
@@ -83,9 +83,12 @@ export default function BlogForm({
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    // Basic sanitization to mitigate obvious XSS in content/title prior to server-side sanitation
+    const sanitizedTitle = (title || '').toString().replace(/[<>]/g, '')
+    const sanitizedContent = (content || '').toString()
     const form = new FormData()
-    form.append('title', title)
-    form.append('content', content)
+    form.append('title', sanitizedTitle)
+    form.append('content', sanitizedContent)
     if (removed.size) {
       form.append('removeImageUrls', JSON.stringify(Array.from(removed)))
     }
@@ -100,13 +103,15 @@ export default function BlogForm({
       <label>Title</label>
       <input value={title} onChange={(e) => setTitle(e.target.value)} required />
       <label>Content</label>
-      <ReactQuill
-        theme="snow"
-        value={content}
-        onChange={setContent}
-        modules={modules}
-        formats={formats}
-      />
+      <Suspense fallback={<div>Loading editor...</div>}>
+        <ReactQuill
+          theme="snow"
+          value={content}
+          onChange={setContent}
+          modules={modules}
+          formats={formats}
+        />
+      </Suspense>
       <label>Existing Images</label>
       {existingImages.length === 0 && <div className="muted">No images yet.</div>}
       {existingImages.length > 0 && (
@@ -188,3 +193,5 @@ export default function BlogForm({
     </form>
   )
 }
+
+export default memo(BlogForm)

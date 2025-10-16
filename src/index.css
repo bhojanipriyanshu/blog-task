@@ -54,3 +54,13 @@ button {
 .container {
   @apply mx-auto max-w-6xl;
 }
+
+/* Accessible focus outline for all interactive elements */
+:where(a, button, input, select, textarea):focus-visible {
+  @apply outline-none ring-2 ring-offset-2 ring-indigo-500 dark:ring-indigo-400 ring-offset-white dark:ring-offset-gray-900;
+}
+
+/* Smooth hover transitions on cards and list items */
+.card:hover {
+  @apply shadow-md translate-y-px transition;
+}

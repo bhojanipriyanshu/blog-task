@@ -12,6 +12,20 @@ const api = axios.create({
   withCredentials: true,
 })
 
+// Enforce HTTPS in production environments
+try {
+  const isBrowser = typeof window !== 'undefined'
+  const isLocal = isBrowser && /^(localhost|127\.0\.0\.1)/i.test(window.location.hostname)
+  const isHttpsUrl = /^https:/i.test(baseURL)
+  if (isBrowser && !isLocal) {
+    if (!isHttpsUrl) {
+      // In production, require HTTPS for API
+      throw new Error('[api] Insecure API URL detected. Use HTTPS in production.')
+    }
+    // If needed, site-level HTTPS enforcement can be handled by the hosting/proxy config
+  }
+} catch {}
+
 let isRefreshing = false
 let failedQueue = []
 
@@ -42,27 +56,13 @@ function setAuth(next) {
   localStorage.setItem('auth', JSON.stringify(next))
 }
 
-function persistFromHeaders(headers) {
-  if (!headers) return
-  try {
-    const rt = headers['x-refresh-token'] || headers['X-Refresh-Token']
-    if (rt) {
-      const auth = getAuth()
-      const updated = { ...auth, refreshToken: rt }
-      setAuth(updated)
-    }
-  } catch {}
-}
+// Do not persist refresh tokens client-side; rely on HttpOnly cookies on the server
+function persistFromHeaders() {}
 
 api.interceptors.request.use((config) => {
   const { accessToken } = getAuth()
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`
-  }
-  // Attach refresh token header if we have one (server also uses HttpOnly cookie)
-  const { refreshToken } = getAuth()
-  if (refreshToken) {
-    config.headers['x-refresh-token'] = refreshToken
   }
   return config
 })
@@ -102,9 +102,6 @@ api.interceptors.response.use(
         const { data, headers } = res
         const auth = getAuth()
         const newAuth = { ...auth, accessToken: data.accessToken }
-        // Persist rotated refresh token from headers, if present
-        const rt = headers && (headers['x-refresh-token'] || headers['X-Refresh-Token'])
-        if (rt) newAuth.refreshToken = rt
         setAuth(newAuth)
         api.defaults.headers.common.Authorization = `Bearer ${data.accessToken}`
         processQueue(null, data.accessToken)

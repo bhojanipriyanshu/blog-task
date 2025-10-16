@@ -18,7 +18,8 @@ export default function Login() {
     setLoading(true)
     setError('')
     try {
-      await login(email, password)
+      const trimmedEmail = (email || '').trim()
+      await login(trimmedEmail, password)
       const redirect = location.state?.from?.pathname || '/'
       navigate(redirect)
     } catch (err) {
