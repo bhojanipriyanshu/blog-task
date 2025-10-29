@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useState, lazy, Suspense } from 'react'
 const ReactQuill = lazy(() => import('react-quill'))
 import 'react-quill/dist/quill.snow.css'
+import TagsInput from '../TagsInput/TagsInput'
 import './BlogForm.css'
 
 function BlogForm({
@@ -12,6 +13,7 @@ function BlogForm({
 }) {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
+  const [tags, setTags] = useState([])
   const [images, setImages] = useState([])
   const [existingImages, setExistingImages] = useState([])
   const [removed, setRemoved] = useState(new Set())
@@ -20,6 +22,7 @@ function BlogForm({
     if (initial) {
       setTitle(initial.title || '')
       setContent(initial.content || '')
+      setTags(initial.tags || [])
       const urls = Array.isArray(initial.imageUrls)
         ? initial.imageUrls
         : initial.imageUrl
@@ -89,6 +92,9 @@ function BlogForm({
     const form = new FormData()
     form.append('title', sanitizedTitle)
     form.append('content', sanitizedContent)
+    if (tags.length > 0) {
+      form.append('tags', JSON.stringify(tags))
+    }
     if (removed.size) {
       form.append('removeImageUrls', JSON.stringify(Array.from(removed)))
     }
@@ -112,6 +118,9 @@ function BlogForm({
           formats={formats}
         />
       </Suspense>
+
+      <TagsInput tags={tags} onChange={setTags} maxTags={10} maxLength={30} />
+
       <label>Existing Images</label>
       {existingImages.length === 0 && <div className="muted">No images yet.</div>}
       {existingImages.length > 0 && (

@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { FiEye, FiEyeOff, FiMail, FiLock } from 'react-icons/fi'
+import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthProvider.jsx'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import Card from '../../components/ui/Card'
 import './Login.css'
 
 export default function Login() {
@@ -17,9 +23,11 @@ export default function Login() {
     e.preventDefault()
     setLoading(true)
     setError('')
+    const toastId = toast.loading('Signing in...')
     try {
       const trimmedEmail = (email || '').trim()
       await login(trimmedEmail, password)
+      toast.success('Welcome back!', { id: toastId })
       const redirect = location.state?.from?.pathname || '/'
       navigate(redirect)
     } catch (err) {
@@ -28,9 +36,11 @@ export default function Login() {
       const notFound =
         err.response?.status === 404 || /not\s*found|does\s*not\s*exist/i.test(msg || '')
       if (notFound) {
+        toast.info('Account not found. Redirecting to registration...', { id: toastId })
         navigate('/register', { state: { email } })
         return
       }
+      toast.error(msg, { id: toastId })
       setError(msg)
     } finally {
       setLoading(false)
@@ -38,72 +48,99 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-wrap">
-      <form className="auth-form" onSubmit={onSubmit}>
-        <h1 className="title">Login</h1>
-        {error && <div className="form-error">{error}</div>}
-        <label>Email</label>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <label>Password</label>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input
-            style={{ flex: 1 }}
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((s) => !s)}
-            className="btn-ghost"
-            aria-label="Toggle password visibility"
-            title={showPassword ? 'Hide password' : 'Show password'}
-          >
-            {showPassword ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="w-full max-w-md"
+      >
+        <Card className="p-8">
+          <div className="text-center mb-8">
+            <motion.h1
+              initial={{ scale: 0.9 }}
+              animate={{ scale: 1 }}
+              className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2"
+            >
+              Welcome Back
+            </motion.h1>
+            <p className="text-gray-600 dark:text-gray-400">
+              Sign in to continue to your account
+            </p>
+          </div>
+
+          <form onSubmit={onSubmit} className="space-y-6">
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="p-3 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm"
               >
-                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-5 0-9.27-3.11-11-8  .71-1.99 1.9-3.73 3.39-5.1" />
-                <path d="M1 1l22 22" />
-                <path d="M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 2.12-.88" />
-                <path d="M14.12 14.12 20.71 20.71" />
-                <path d="M10.59 10.59 3.29 3.29" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
+                {error}
+              </motion.div>
             )}
-          </button>
-        </div>
-        <button className="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Login'}
-        </button>
-        <div className="links">
-          <Link to="/forgot-password">Forgot password?</Link>
-          <Link to="/register">Create account</Link>
-        </div>
-      </form>
+
+            <Input
+              label="Email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              icon={<FiMail />}
+              placeholder="you@example.com"
+            />
+
+            <div className="relative">
+              <Input
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                icon={<FiLock />}
+                placeholder="Enter your password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-3 top-9 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+                aria-label="Toggle password visibility"
+              >
+                {showPassword ? <FiEyeOff size={20} /> : <FiEye size={20} />}
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between text-sm">
+              <Link
+                to="/forgot-password"
+                className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={loading}
+              loading={loading}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </Button>
+
+            <div className="text-center text-sm text-gray-600 dark:text-gray-400">
+              Don't have an account?{' '}
+              <Link
+                to="/register"
+                className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
+              >
+                Create account
+              </Link>
+            </div>
+          </form>
+        </Card>
+      </motion.div>
     </div>
   )
 }

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
+import DOMPurify from 'dompurify'
+import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthProvider.jsx'
 import { getBlog, likeBlog, deleteBlog, addComment, deleteComment } from '../../services/blogs.js'
+import { getUserId, canModify } from '../../utils/helpers.js'
+import TagBadge from '../../components/TagBadge/TagBadge'
 import './BlogDetail.css'
 
 export default function BlogDetail() {
@@ -14,8 +18,7 @@ export default function BlogDetail() {
   const [error, setError] = useState('')
   const [comment, setComment] = useState('')
   const isOwnerOrAdmin = useMemo(() => {
-    if (!user || !blog) return false
-    return user.role === 'admin' || user._id === blog.author?._id
+    return canModify(user, blog)
   }, [user, blog])
 
   const fetchBlog = () => {
@@ -26,20 +29,18 @@ export default function BlogDetail() {
       .finally(() => setLoading(false))
   }
 
+  // ✅ FIXED: Use DOMPurify for proper XSS protection
   const sanitizedContent = useMemo(() => {
-    const html = blog?.content || ''
-    // Remove <script> and <style> blocks and dangerous attributes
-    const stripped = (html || '')
-      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-      .replace(/ on[a-z]+\s*=\s*"[^"]*"/gi, '')
-      .replace(/ on[a-z]+\s*=\s*'[^']*'/gi, '')
-      .replace(/ on[a-z]+\s*=\s*[^\s>]+/gi, '')
-    return stripped
+    if (!blog?.content) return ''
+    return DOMPurify.sanitize(blog.content, {
+      ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'img', 'blockquote', 'code', 'pre', 'span', 'div'],
+      ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class', 'target', 'rel']
+    })
   }, [blog?.content])
 
   useEffect(() => {
     fetchBlog()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
   const onLike = async () => {
@@ -53,11 +54,13 @@ export default function BlogDetail() {
 
   const onDelete = async () => {
     if (!confirm('Delete this blog?')) return
+    const toastId = toast.loading('Deleting blog...')
     try {
       await deleteBlog(id)
+      toast.success('Blog deleted successfully!', { id: toastId })
       navigate('/')
     } catch (e) {
-      alert(e.response?.data?.message || e.message)
+      toast.error(e.response?.data?.message || e.message, { id: toastId })
     }
   }
 
@@ -69,8 +72,9 @@ export default function BlogDetail() {
       const c = await addComment(id, { text })
       setBlog((b) => ({ ...b, comments: [c, ...(b.comments || [])] }))
       setComment('')
+      toast.success('Comment added!')
     } catch (e) {
-      alert(e.response?.data?.message || e.message)
+      toast.error(e.response?.data?.message || e.message)
     }
   }
 
@@ -78,8 +82,9 @@ export default function BlogDetail() {
     try {
       await deleteComment(id, cid)
       setBlog((b) => ({ ...b, comments: (b.comments || []).filter((x) => x._id !== cid) }))
+      toast.success('Comment deleted!')
     } catch (e) {
-      alert(e.response?.data?.message || e.message)
+      toast.error(e.response?.data?.message || e.message)
     }
   }
 
@@ -104,6 +109,15 @@ export default function BlogDetail() {
       ) : null}
 
       <div className="content" dangerouslySetInnerHTML={{ __html: sanitizedContent }} />
+
+      {blog.tags && blog.tags.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem', marginBottom: '1rem' }}>
+          {blog.tags.map((tag) => (
+            <TagBadge key={tag} tag={tag} />
+          ))}
+        </div>
+      )}
+
       <div className="actions">
         <button className="action-btn" onClick={onLike}>
           ❤ {blog.likesCount || 0}
@@ -141,11 +155,7 @@ export default function BlogDetail() {
                 <strong>{c.author?.username || 'User'}</strong>
               </div>
               <div className="c-text">{c.text}</div>
-              {(() => {
-                const uid = user?._id || user?.id
-                const cid = c.author?._id || c.author?.id
-                return uid && cid && uid === cid
-              })() && (
+              {getUserId(user) === getUserId(c.author) && (
                 <button className="action-btn sm" onClick={() => onDeleteComment(c._id)}>
                   Delete
                 </button>

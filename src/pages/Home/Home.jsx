@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import api from '../../services/api.js'
 import { likeBlog } from '../../services/blogs.js'
 import { isAuthenticated, getCurrentUser } from '../../services/auth.js'
+import TagBadge from '../../components/TagBadge/TagBadge'
 import './Home.css'
 
 export default function Home() {
@@ -127,6 +128,18 @@ export default function Home() {
                 <img className="post-image" src={firstImage} alt="cover" loading="lazy" />
               )}
               <div className="post-excerpt">{excerpt}</div>
+              {b.tags && b.tags.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.5rem' }}>
+                  {b.tags.slice(0, 5).map((tag) => (
+                    <TagBadge key={tag} tag={tag} clickable={false} />
+                  ))}
+                  {b.tags.length > 5 && (
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      +{b.tags.length - 5} more
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="post-footer">
                 <div className="counts">
                   <span className="count">{commentsCount} comments</span>

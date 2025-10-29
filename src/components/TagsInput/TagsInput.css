@@ -1,0 +1,171 @@
+.tags-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tags-input-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: rgb(55, 65, 81);
+}
+
+.dark .tags-input-label {
+  color: rgb(209, 213, 219);
+}
+
+.tags-input-hint {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: rgb(107, 114, 128);
+}
+
+.dark .tags-input-hint {
+  color: rgb(156, 163, 175);
+}
+
+.tags-input-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(209, 213, 219);
+  border-radius: 0.5rem;
+  background-color: white;
+  min-height: 3rem;
+  cursor: text;
+  transition: all 0.2s;
+}
+
+.dark .tags-input-wrapper {
+  background-color: rgb(31, 41, 55);
+  border-color: rgb(75, 85, 99);
+}
+
+.tags-input-wrapper:focus-within {
+  outline: none;
+  border-color: rgb(14, 165, 233);
+  ring: 2px;
+  ring-color: rgb(14, 165, 233);
+  ring-opacity: 0.5;
+}
+
+.dark .tags-input-wrapper:focus-within {
+  border-color: rgb(56, 189, 248);
+  ring-color: rgb(56, 189, 248);
+}
+
+.tag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background: linear-gradient(135deg, rgb(14, 165, 233) 0%, rgb(99, 102, 241) 100%);
+  color: white;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.dark .tag-item {
+  background: linear-gradient(135deg, rgb(56, 189, 248) 0%, rgb(129, 140, 248) 100%);
+}
+
+.tag-hash {
+  opacity: 0.8;
+  font-weight: 600;
+}
+
+.tag-text {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.125rem;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.2);
+  transition: background-color 0.2s;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+
+.tag-remove:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+
+.tags-input-field {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: rgb(17, 24, 39);
+}
+
+.dark .tags-input-field {
+  color: rgb(243, 244, 246);
+}
+
+.tags-input-field::placeholder {
+  color: rgb(156, 163, 175);
+}
+
+.dark .tags-input-field::placeholder {
+  color: rgb(107, 114, 128);
+}
+
+.tags-input-field:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tags-input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.tags-count {
+  color: rgb(107, 114, 128);
+}
+
+.dark .tags-count {
+  color: rgb(156, 163, 175);
+}
+
+.tags-clear {
+  padding: 0.25rem 0.5rem;
+  border: none;
+  background: transparent;
+  color: rgb(239, 68, 68);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  transition: background-color 0.2s;
+}
+
+.tags-clear:hover {
+  background-color: rgb(254, 226, 226);
+}
+
+.dark .tags-clear {
+  color: rgb(248, 113, 113);
+}
+
+.dark .tags-clear:hover {
+  background-color: rgb(127, 29, 29);
+}
+

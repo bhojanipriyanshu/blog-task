@@ -1,39 +1,32 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import './Toast.css'
-
-const ToastContext = createContext(null)
+import { Toaster } from 'react-hot-toast'
 
 export default function ToastProvider({ children }) {
-  const [toasts, setToasts] = useState([])
-
-  const push = useCallback((toast) => {
-    const id = crypto.randomUUID()
-    const item = { id, type: toast.type || 'info', message: toast.message }
-    setToasts((t) => [...t, item])
-    setTimeout(() => dismiss(id), toast.duration || 3000)
-  }, [])
-
-  const dismiss = useCallback((id) => {
-    setToasts((t) => t.filter((x) => x.id !== id))
-  }, [])
-
-  const value = useMemo(() => ({ push, dismiss }), [push, dismiss])
-
   return (
-    <ToastContext.Provider value={value}>
+    <>
       {children}
-      <div className="toast-wrap">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.type}`}>
-            <span>{t.message}</span>
-            <button onClick={() => dismiss(t.id)}>&times;</button>
-          </div>
-        ))}
-      </div>
-    </ToastContext.Provider>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: 'var(--toast-bg)',
+            color: 'var(--toast-color)',
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+          },
+          success: {
+            iconTheme: {
+              primary: '#10b981',
+              secondary: '#fff',
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: '#ef4444',
+              secondary: '#fff',
+            },
+          },
+        }}
+      />
+    </>
   )
-}
-
-export function useToast() {
-  return useContext(ToastContext)
 }

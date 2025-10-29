@@ -1,6 +1,7 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import { Suspense, lazy } from 'react'
 import { AuthProvider } from './context/AuthProvider.jsx'
+import { ThemeProvider } from './context/ThemeProvider.jsx'
 import PrivateRoute from './routes/PrivateRoute.jsx'
 import RoleGuard from './routes/RoleGuard.jsx'
 import Header from './components/Header/Header.jsx'
@@ -19,13 +20,14 @@ const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard.jsx'))
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <div className="min-h-screen flex flex-col">
-          <Header />
-          <main className="container mx-auto px-4 py-6 flex-1">
-            <Suspense fallback={<div>Loading...</div>}>
-              <Routes>
+    <ThemeProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <div className="min-h-screen flex flex-col bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+            <Header />
+            <main className="container mx-auto px-4 py-6 flex-1">
+              <Suspense fallback={<div>Loading...</div>}>
+                <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -42,11 +44,12 @@ export default function App() {
                 </Route>
 
                 <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </main>
-        </div>
-      </ToastProvider>
-    </AuthProvider>
+                </Routes>
+              </Suspense>
+            </main>
+          </div>
+        </ToastProvider>
+      </AuthProvider>
+    </ThemeProvider>
   )
 }
